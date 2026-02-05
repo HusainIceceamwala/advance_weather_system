@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Pulse - Real-time India Weather Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="clouds"></div>
+    
+    <!-- Alert Notification Popup -->
+    {% if data %}
+    <div class="alert-notification-overlay" id="alertOverlay">
+        <div class="alert-notification-popup">
+            <div class="alert-popup-header 
+                {% if data.alert == 'Extreme Heat' %}extreme
+                {% elif data.alert == 'Severe Storm' %}severe
+                {% elif data.alert == 'Flood Risk' %}moderate
+                {% elif data.alert == 'Heat Warning' %}warning
+                {% else %}normal
+                {% endif %}">
+                <div class="alert-popup-icon">
+                    {% if data.alert == "Extreme Heat" %}🔥
+                    {% elif data.alert == "Severe Storm" %}🌪️
+                    {% elif data.alert == "Flood Risk" %}🌧️
+                    {% elif data.alert == "Heat Warning" %}⚠️
+                    {% else %}✅
+                    {% endif %}
+                </div>
+                <h2 class="alert-popup-title">{{ data.alert }}</h2>
+                <button class="alert-close-btn" onclick="closeAlert()">✕</button>
+            </div>
+            
+            <div class="alert-popup-body">
+                <div class="alert-location-info">
+                    <h3 class="alert-city">{{ data.city }}, {{ data.state }}</h3>
+                    <p class="alert-timestamp">Current Weather Conditions</p>
+                </div>
+                
+                <div class="alert-weather-summary">
+                    <div class="alert-temp-box">
+                        <span class="alert-temp-value">{{ data.temp|round(1) }}°C</span>
+                        <span class="alert-temp-label">Temperature</span>
+                    </div>
+                    <div class="alert-condition-box">
+                        <span class="alert-weather-emoji">
+                            {% if 'clear' in data.weather.lower() %}☀️
+                            {% elif 'cloud' in data.weather.lower() %}☁️
+                            {% elif 'rain' in data.weather.lower() %}🌧️
+                            {% elif 'thunder' in data.weather.lower() %}⛈️
+                            {% elif 'snow' in data.weather.lower() %}❄️
+                            {% elif 'mist' in data.weather.lower() or 'fog' in data.weather.lower() %}🌫️
+                            {% else %}🌤️
+                            {% endif %}
+                        </span>
+                        <span class="alert-weather-text">{{ data.weather.title() }}</span>
+                    </div>
+                </div>
+
+                <div class="alert-details-grid">
+                    <div class="alert-detail-item">
+                        <span class="alert-detail-icon">💧</span>
+                        <div class="alert-detail-content">
+                            <span class="alert-detail-label">Humidity</span>
+                            <span class="alert-detail-value">{{ data.humidity }}%</span>
+                        </div>
+                    </div>
+                    <div class="alert-detail-item">
+                        <span class="alert-detail-icon">💨</span>
+                        <div class="alert-detail-content">
+                            <span class="alert-detail-label">Wind Speed</span>
+                            <span class="alert-detail-value">{{ data.wind }} km/h</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert-recommendations">
+                    <h4 class="alert-rec-title">Before You Leave:</h4>
+                    <ul class="alert-rec-list">
+                        {% if data.alert == "Extreme Heat" %}
+                        <li>🧴 Apply sunscreen and wear light-colored clothing</li>
+                        <li>💧 Carry plenty of water to stay hydrated</li>
+                        <li>🕶️ Wear sunglasses and a hat for protection</li>
+                        <li>⏰ Avoid outdoor activities during peak hours (11 AM - 4 PM)</li>
+                        {% elif data.alert == "Severe Storm" %}
+                        <li>⛈️ Postpone outdoor plans if possible</li>
+                        <li>🏠 Stay indoors and secure loose objects outside</li>
+                        <li>📱 Keep your phone charged for emergencies</li>
+                        <li>🚗 Avoid driving unless absolutely necessary</li>
+                        {% elif data.alert == "Flood Risk" %}
+                        <li>☔ Carry an umbrella and wear waterproof footwear</li>
+                        <li>🚫 Avoid low-lying areas and flooded roads</li>
+                        <li>🎒 Keep valuables in waterproof bags</li>
+                        <li>📍 Stay updated on weather alerts and traffic conditions</li>
+                        {% elif data.alert == "Heat Warning" %}
+                        <li>💦 Stay well-hydrated throughout the day</li>
+                        <li>👕 Wear breathable, light-colored clothing</li>
+                        <li>🌳 Seek shade when outdoors</li>
+                        <li>🏃 Limit strenuous outdoor activities</li>
+                        {% else %}
+                        <li>✨ Weather conditions are pleasant today</li>
+                        <li>🚶 Great day for outdoor activities</li>
+                        <li>☀️ Don't forget your sunglasses</li>
+                        <li>🎒 Have a wonderful day!</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="alert-actions">
+                    <button class="alert-action-btn primary" onclick="closeAlert()">Got It!</button>
+                    <button class="alert-action-btn secondary" onclick="shareWeather()">Share Weather</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="container">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="weather-illustration illustration-sun">☀️</div>
+                <div class="weather-illustration illustration-cloud">☁️</div>
+                
+                <div class="hero-graphic">
+                    <div class="graphic-container">
+                        <span class="graphic-icon">🌤️</span>
+                        <span class="graphic-icon">🌧️</span>
+                        <span class="graphic-icon">⛈️</span>
+                    </div>
+                </div>
+                
+                <h1 class="main-title">
+                    <span class="weather-icon">⛅</span>
+                    <span class="title-text">Weather Pulse</span>
+                </h1>
+                <p class="subtitle">Real-time weather monitoring across India</p>
+            </div>
+        </header>
+
+        <!-- Weather Search Form -->
+        <div class="search-section">
+            <form method="POST" class="weather-form">
+                <div class="form-grid">
+                    <div class="input-wrapper state-select">
+                        <label for="state">Select State</label>
+                        <select name="state" id="state" required>
+                            <option value="">Choose State</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="West Bengal">West Bengal</option>
+                            <option value="Telangana">Telangana</option>
+                            <option value="Bihar">Bihar</option>
+                            <option value="Madhya Pradesh">Madhya Pradesh</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Haryana">Haryana</option>
+                            <option value="Kerala">Kerala</option>
+                            <option value="Odisha">Odisha</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-wrapper city-input">
+                        <label for="city">Select City</label>
+                        <select name="city" id="city" required disabled>
+                            <option value="">Select State First</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="search-button">
+                        <span class="button-text">Get Weather</span>
+                        <span class="button-icon">→</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Weather Result Card -->
+        {% if data %}
+        <div class="weather-card-container">
+            <div class="weather-card">
+                <div class="card-header">
+                    <div class="location-info">
+                        <h2 class="city-name">{{ data.city }}</h2>
+                        <p class="state-name">{{ data.state }}</p>
+                    </div>
+                    <div class="temperature-display">
+                        <span class="temp-value">{{ data.temp|round(1) }}</span>
+                        <span class="temp-unit">°C</span>
+                    </div>
+                </div>
+
+                <div class="weather-main">
+                    <div class="weather-description">
+                        <span class="weather-emoji">
+                            {% if 'clear' in data.weather.lower() %}☀️
+                            {% elif 'cloud' in data.weather.lower() %}☁️
+                            {% elif 'rain' in data.weather.lower() %}🌧️
+                            {% elif 'thunder' in data.weather.lower() %}⛈️
+                            {% elif 'snow' in data.weather.lower() %}❄️
+                            {% elif 'mist' in data.weather.lower() or 'fog' in data.weather.lower() %}🌫️
+                            {% else %}🌤️
+                            {% endif %}
+                        </span>
+                        <span class="weather-text">{{ data.weather.title() }}</span>
+                    </div>
+                </div>
+
+                <div class="weather-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon">💧</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Humidity</span>
+                            <span class="stat-value">{{ data.humidity }}%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-icon">💨</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Wind Speed</span>
+                            <span class="stat-value">{{ data.wind }} km/h</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert-section">
+                    <div class="alert-badge 
+                        {% if data.alert == 'Extreme Heat' %}extreme
+                        {% elif data.alert == 'Severe Storm' %}severe
+                        {% elif data.alert == 'Flood Risk' %}moderate
+                        {% elif data.alert == 'Heat Warning' %}warning
+                        {% else %}normal
+                        {% endif %}">
+                        <span class="alert-icon">
+                            {% if data.alert == "Extreme Heat" %}🔥
+                            {% elif data.alert == "Severe Storm" %}🌪️
+                            {% elif data.alert == "Flood Risk" %}🌧️
+                            {% elif data.alert == "Heat Warning" %}⚠️
+                            {% else %}✅
+                            {% endif %}
+                        </span>
+                        <span class="alert-text">{{ data.alert }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="navigation-footer">
+            <a href="/history" class="history-link">
+                <span class="link-icon">📊</span>
+                <span class="link-text">View History</span>
+                <span class="link-arrow">→</span>
+            </a>
+        </div>
+
+        <footer class="footer-copyright">
+            <div class="copyright-content">
+                <div class="made-with-love">
+                    Made by <span class="heart-icon">HUSAIN ICECREAMWALA ,RAJ KHADE AND VIKAS GUPTA</span> for accurate weather forecasting
+                </div>
+                <p class="copyright-text">
+                    © <span class="copyright-year">2024</span> Weather Pulse. All rights reserved.
+                </p>
+                <div class="copyright-links">
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // City data mapped to each state
+        const stateCities = {
+            'Maharashtra': ['Mumbai', 'Pune', 'Nagpur', 'Nashik', 'Aurangabad', 'Solapur', 'Kolhapur', 'Thane', 'Amravati', 'Sangli'],
+            'Delhi': ['New Delhi', 'Delhi'],
+            'Karnataka': ['Bangalore', 'Mysore', 'Mangalore', 'Hubli', 'Belgaum', 'Davangere', 'Bellary', 'Shimoga'],
+            'Tamil Nadu': ['Chennai', 'Coimbatore', 'Madurai', 'Tiruchirappalli', 'Salem', 'Tirunelveli', 'Vellore', 'Erode'],
+            'Gujarat': ['Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Bhavnagar', 'Jamnagar', 'Gandhinagar', 'Junagadh'],
+            'Rajasthan': ['Jaipur', 'Jodhpur', 'Udaipur', 'Kota', 'Ajmer', 'Bikaner', 'Alwar', 'Bhilwara'],
+            'West Bengal': ['Kolkata', 'Howrah', 'Durgapur', 'Asansol', 'Siliguri', 'Darjeeling', 'Malda'],
+            'Telangana': ['Hyderabad', 'Warangal', 'Nizamabad', 'Karimnagar', 'Khammam', 'Mahbubnagar'],
+            'Bihar': ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur', 'Darbhanga', 'Bihar Sharif', 'Purnia'],
+            'Madhya Pradesh': ['Bhopal', 'Indore', 'Jabalpur', 'Gwalior', 'Ujjain', 'Sagar', 'Ratlam', 'Dewas'],
+            'Uttar Pradesh': ['Lucknow', 'Kanpur', 'Agra', 'Varanasi', 'Meerut', 'Allahabad', 'Noida', 'Ghaziabad', 'Bareilly'],
+            'Punjab': ['Chandigarh', 'Ludhiana', 'Amritsar', 'Jalandhar', 'Patiala', 'Bathinda', 'Mohali'],
+            'Haryana': ['Gurugram', 'Faridabad', 'Panipat', 'Ambala', 'Hisar', 'Rohtak', 'Karnal'],
+            'Kerala': ['Thiruvananthapuram', 'Kochi', 'Kozhikode', 'Kollam', 'Thrissur', 'Kannur', 'Alappuzha'],
+            'Odisha': ['Bhubaneswar', 'Cuttack', 'Rourkela', 'Berhampur', 'Sambalpur', 'Puri', 'Balasore']
+        };
+
+        // Get references to dropdowns
+        const stateSelect = document.getElementById('state');
+        const citySelect = document.getElementById('city');
+
+        // Populate cities when state changes
+        stateSelect.addEventListener('change', function() {
+            const selectedState = this.value;
+            
+            // Clear existing options
+            citySelect.innerHTML = '<option value="">Select City</option>';
+            
+            if (selectedState && stateCities[selectedState]) {
+                // Enable city dropdown
+                citySelect.disabled = false;
+                
+                // Add cities for the selected state
+                stateCities[selectedState].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            } else {
+                // Disable city dropdown if no state selected
+                citySelect.innerHTML = '<option value="">Select State First</option>';
+                citySelect.disabled = true;
+            }
+        });
+
+        // Alert Notification Functions
+        function closeAlert() {
+            const overlay = document.getElementById('alertOverlay');
+            if (overlay) {
+                overlay.style.animation = 'fadeOut 0.3s ease-out forwards';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 300);
+            }
+        }
+
+        function shareWeather() {
+            const city = "{{ data.city if data else '' }}";
+            const temp = "{{ data.temp|round(1) if data else '' }}";
+            const weather = "{{ data.weather if data else '' }}";
+            const alert = "{{ data.alert if data else '' }}";
+            
+            const text = `Weather Alert for ${city}: ${temp}°C, ${weather}. Alert Level: ${alert}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Weather Pulse Alert',
+                    text: text,
+                    url: window.location.href
+                }).catch(err => console.log('Share cancelled'));
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Weather info copied to clipboard!');
+                });
+            }
+        }
+
+        // Show alert notification on page load if weather data exists
+        document.addEventListener('DOMContentLoaded', function() {
+            const overlay = document.getElementById('alertOverlay');
+            if (overlay) {
+                setTimeout(() => {
+                    overlay.style.display = 'flex';
+                    overlay.style.animation = 'fadeIn 0.4s ease-out forwards';
+                }, 500);
+            }
+
+            const elements = document.querySelectorAll('.weather-card, .search-section, .dashboard-header');
+            elements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+
+        // Form submission with loading state
+        const form = document.querySelector('.weather-form');
+        const button = document.querySelector('.search-button');
+        
+        if (form && button) {
+            form.addEventListener('submit', function(e) {
+                // Check if both dropdowns have values
+                if (!stateSelect.value || !citySelect.value) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                button.classList.add('loading');
+                button.querySelector('.button-text').textContent = 'Loading...';
+                button.querySelector('.button-icon').textContent = '⟳';
+            });
+        }
+    </script>
+</body>
+</html>

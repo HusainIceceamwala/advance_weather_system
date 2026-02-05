@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather History - Weather Pulse Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="clouds"></div>
+    
+    <div class="container history-container">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="weather-illustration illustration-sun">📊</div>
+                <div class="weather-illustration illustration-cloud">📈</div>
+                
+                <div class="hero-graphic">
+                    <div class="graphic-container">
+                        <span class="graphic-icon">📊</span>
+                        <span class="graphic-icon">📈</span>
+                        <span class="graphic-icon">📉</span>
+                    </div>
+                </div>
+                
+                <h1 class="main-title">
+                    <span class="weather-icon">📊</span>
+                    <span class="title-text">Weather History</span>
+                </h1>
+                <p class="subtitle">Latest weather records from monitoring system</p>
+            </div>
+        </header>
+
+        <!-- Stats Overview Cards -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-number">{{ rows|length }}</div>
+                <div class="stat-description">Total Records</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ rows|map(attribute='state')|unique|list|length }}</div>
+                <div class="stat-description">States Monitored</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ rows|map(attribute='city')|unique|list|length }}</div>
+                <div class="stat-description">Cities Tracked</div>
+            </div>
+        </div>
+
+        <!-- Weather History Table -->
+        <div class="table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Location</th>
+                        <th>Temperature</th>
+                        <th>Humidity</th>
+                        <th>Wind</th>
+                        <th>Condition</th>
+                        <th>Alert</th>
+                        <th>Recorded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr class="table-row">
+                        <td class="row-number">{{ loop.index }}</td>
+                        <td class="location-cell">
+                            <div class="location-wrapper">
+                                <span class="city-text">{{ row.city }}</span>
+                                <span class="state-text">{{ row.state }}</span>
+                            </div>
+                        </td>
+                        <td class="temp-cell">
+                            <span class="temp-display">{{ row.temperature|round(1) }}°C</span>
+                        </td>
+                        <td class="humidity-cell">
+                            <div class="metric-value">
+                                <span class="metric-icon">💧</span>
+                                <span>{{ row.humidity }}%</span>
+                            </div>
+                        </td>
+                        <td class="wind-cell">
+                            <div class="metric-value">
+                                <span class="metric-icon">💨</span>
+                                <span>{{ row.wind_speed|round(1) }}</span>
+                            </div>
+                        </td>
+                        <td class="weather-cell">
+                            <span class="weather-badge">
+                                {% if 'clear' in row.weather.lower() %}☀️
+                                {% elif 'cloud' in row.weather.lower() %}☁️
+                                {% elif 'rain' in row.weather.lower() %}🌧️
+                                {% elif 'thunder' in row.weather.lower() %}⛈️
+                                {% elif 'snow' in row.weather.lower() %}❄️
+                                {% elif 'mist' in row.weather.lower() or 'fog' in row.weather.lower() %}🌫️
+                                {% else %}🌤️
+                                {% endif %}
+                                {{ row.weather|truncate(15) }}
+                            </span>
+                        </td>
+                        <td class="alert-cell">
+                            <span class="alert-badge-small 
+                                {% if row.alert_level == 'Extreme Heat' %}extreme
+                                {% elif row.alert_level == 'Severe Storm' %}severe
+                                {% elif row.alert_level == 'Flood Risk' %}moderate
+                                {% elif row.alert_level == 'Heat Warning' %}warning
+                                {% else %}normal
+                                {% endif %}">
+                                {% if row.alert_level == "Extreme Heat" %}🔥
+                                {% elif row.alert_level == "Severe Storm" %}🌪️
+                                {% elif row.alert_level == "Flood Risk" %}🌧️
+                                {% elif row.alert_level == "Heat Warning" %}⚠️
+                                {% else %}✅
+                                {% endif %}
+                                {{ row.alert_level }}
+                            </span>
+                        </td>
+                        <td class="time-cell">
+                            <div class="time-wrapper">
+                                <span class="date-text">{{ row.recorded_at.strftime("%d/%m/%Y") }}</span>
+                                <span class="time-text">{{ row.recorded_at.strftime("%H:%M") }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation-footer">
+            <a href="/" class="back-link">
+                <span class="link-arrow">←</span>
+                <span class="link-text">Back to Dashboard</span>
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer-copyright">
+            <div class="copyright-content">
+                <div class="made-with-love">
+                    Made with <span class="heart-icon">❤️</span> for accurate weather forecasting
+                </div>
+                <p class="copyright-text">
+                    © <span class="copyright-year">2024</span> Weather Pulse. All rights reserved.
+                </p>
+                <div class="copyright-links">
+                    <a href="#" class="copyright-link">Privacy Policy</a>
+                    <a href="#" class="copyright-link">Terms of Service</a>
+                    <a href="#" class="copyright-link">Contact Us</a>
+                    <a href="#" class="copyright-link">About</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Animate table rows on scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('.table-row');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }, index * 30);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            rows.forEach(row => {
+                row.style.opacity = '0';
+                row.style.transform = 'translateY(20px)';
+                row.style.transition = 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                observer.observe(row);
+            });
+        });
+    </script>
+</body>
+</html>
